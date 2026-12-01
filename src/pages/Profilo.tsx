@@ -2,6 +2,7 @@ import { CheckCircle2, Swords, UserPlus } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { DuelCard } from "../components/DuelCard";
+import { PlayerTierBadge } from "../components/PlayerTierBadge";
 import { useAuth } from "../context/AuthContext";
 import { useLeague } from "../context/LeagueContext";
 import { api } from "../lib/api";
@@ -131,9 +132,12 @@ export function Profilo() {
               <span className="text-xs font-bold uppercase tracking-[0.15em] text-primary">
                 Giocatore iscritto
               </span>
-              <h1 className="mt-1 font-heading text-3xl font-black text-zinc-900">
-                {player.nickname}
-              </h1>
+              <div className="mt-1 flex flex-wrap items-center gap-2.5">
+                <h1 className="font-heading text-3xl font-black text-zinc-900">
+                  {player.nickname}
+                </h1>
+                {myRow && <PlayerTierBadge rank={myRow.rank} />}
+              </div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {player.decks.map((d) => (
                   <span
