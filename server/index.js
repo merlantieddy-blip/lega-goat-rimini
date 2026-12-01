@@ -15,7 +15,7 @@ import {
   buildLeaderboard,
   generateRoundRobinCalendar,
 } from "./league.js";
-import { mutateDb, readDb } from "./store.js";
+import { initStore, isPersistentDb, mutateDb, readDb } from "./store.js";
 
 function loadDotEnv() {
   const envPath = path.resolve(".env");
@@ -80,7 +80,11 @@ function sanitizePlayer(player) {
 
 // Health check
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, now: new Date().toISOString() });
+  res.json({
+    ok: true,
+    now: new Date().toISOString(),
+    persistentDb: isPersistentDb(),
+  });
 });
 
 // Auth endpoints
@@ -421,6 +425,13 @@ if (fs.existsSync(distDir)) {
   });
 }
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Lega Goat Rimini · LGR in ascolto su http://localhost:${PORT}`);
-});
+initStore()
+  .then(() => {
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Lega Goat Rimini · LGR in ascolto su http://localhost:${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error("Errore inizializzazione storage:", err);
+    process.exit(1);
+  });
