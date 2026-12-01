@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { LeaderboardTable } from "../components/LeaderboardTable";
+import { PlayerTierBadge } from "../components/PlayerTierBadge";
 import { useAuth } from "../context/AuthContext";
 import { useLeague } from "../context/LeagueContext";
 
@@ -40,6 +41,26 @@ export function Classifica() {
             placeholder="Cerca giocatore…"
             className="w-full rounded-full border border-input bg-white py-2 pr-4 pl-9 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-red-100"
           />
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-border bg-white px-4 py-3 text-xs">
+        <span className="font-bold uppercase tracking-wider text-zinc-500">
+          Titoli di fine stagione:
+        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 text-zinc-700">
+            <strong className="font-mono text-zinc-900">1°–3°</strong>
+            <PlayerTierBadge rank={1} />
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-zinc-700">
+            <strong className="font-mono text-zinc-900">4°–6°</strong>
+            <PlayerTierBadge rank={4} />
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-zinc-700">
+            <strong className="font-mono text-zinc-900">7°+</strong>
+            <PlayerTierBadge rank={7} />
+          </span>
         </div>
       </div>
 
