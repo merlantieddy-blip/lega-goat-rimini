@@ -1,4 +1,5 @@
 import type { LeaderboardRow } from "../types";
+import { PlayerTierBadge } from "./PlayerTierBadge";
 
 interface LeaderboardTableProps {
   rows: LeaderboardRow[];
@@ -77,6 +78,7 @@ export function LeaderboardTable({
                     <span className="font-semibold text-zinc-900">
                       {row.nickname}
                     </span>
+                    <PlayerTierBadge rank={row.rank} compact={compact} />
                     {isMe && (
                       <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-white">
                         Tu
