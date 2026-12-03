@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 
 export const MIN_PLAYERS = 4;
-export const ROUND_DURATION_MS = 48 * 60 * 60 * 1000;
+export const ROUND_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 export const WIN_POINTS = 3;
 export const LOSS_POINTS = -1;
 
@@ -121,16 +121,19 @@ export function buildCalendarView(db, nowDate = new Date()) {
 
   let currentRound = rounds[rounds.length - 1].number;
   for (const r of rounds) {
+    const allFinished =
+      r.duels.length > 0 &&
+      r.duels.every((d) => d.status === "completed" || d.status === "forfeit");
+    if (allFinished) continue;
+
     const startMs = new Date(r.starts_at).getTime();
     const endMs = new Date(r.deadline).getTime();
-    if (nowMs >= startMs && nowMs <= endMs) {
+    if ((nowMs >= startMs && nowMs <= endMs) || nowMs < startMs) {
       currentRound = r.number;
       break;
     }
-    if (nowMs < startMs) {
-      currentRound = r.number;
-      break;
-    }
+    currentRound = r.number;
+    break;
   }
 
   return {
@@ -142,6 +145,60 @@ export function buildCalendarView(db, nowDate = new Date()) {
     current_round: currentRound,
     rounds,
   };
+}
+
+/**
+ * If all duels in `roundNumber` are finished before the next round starts,
+ * immediately start the next round at `nowDate` and shift subsequent rounds.
+ */
+export function advanceScheduleIfRoundCompleted(
+  calendar,
+  roundNumber,
+  nowDate = new Date()
+) {
+  if (!calendar?.rounds) return false;
+  const idx = calendar.rounds.findIndex((r) => r.number === roundNumber);
+  if (idx === -1 || idx >= calendar.rounds.length - 1) return false;
+
+  const current = calendar.rounds[idx];
+  const allFinished =
+    current.duels.length > 0 &&
+    current.duels.every(
+      (d) => d.status === "completed" || d.status === "forfeit"
+    );
+  if (!allFinished) return false;
+
+  const nowMs = nowDate.getTime();
+  const nextRound = calendar.rounds[idx + 1];
+  const nextStartsMs = new Date(nextRound.starts_at).getTime();
+  if (nowMs >= nextStartsMs) return false;
+
+  const nowIso = nowDate.toISOString();
+  if (nowMs < new Date(current.deadline).getTime()) {
+    current.deadline = nowIso;
+    for (const d of current.duels) {
+      if (nowMs < new Date(d.deadline).getTime()) {
+        d.deadline = nowIso;
+      }
+    }
+  }
+
+  for (let j = idx + 1; j < calendar.rounds.length; j += 1) {
+    const offset = j - (idx + 1);
+    const startsAt = new Date(nowMs + offset * ROUND_DURATION_MS).toISOString();
+    const deadline = new Date(
+      nowMs + (offset + 1) * ROUND_DURATION_MS
+    ).toISOString();
+    const r = calendar.rounds[j];
+    r.starts_at = startsAt;
+    r.deadline = deadline;
+    for (const d of r.duels) {
+      d.starts_at = startsAt;
+      d.deadline = deadline;
+    }
+  }
+
+  return true;
 }
 
 export function buildLeaderboard(db) {
