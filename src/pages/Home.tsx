@@ -50,8 +50,8 @@ export function Home() {
 
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-red-50/90 sm:text-base">
                 Iscriviti con il tuo nickname e fino a due deck. Girone
-                all&apos;italiana, 48 ore per ogni giornata, classifica in tempo
-                reale.
+                all&apos;italiana, 1 settimana per ogni giornata, classifica in
+                tempo reale.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
