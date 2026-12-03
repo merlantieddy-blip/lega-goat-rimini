@@ -40,7 +40,7 @@ export function Calendario() {
     <div className="space-y-6 animate-rise">
       <div>
         <span className="text-xs font-bold uppercase tracking-[0.15em] text-primary">
-          Girone all&apos;italiana · 48h per giornata
+          Girone all&apos;italiana · 7 giorni per giornata
         </span>
         <h1 className="mt-1 font-heading text-3xl font-black tracking-tight text-zinc-900 sm:text-4xl">
           Calendario
