@@ -11,6 +11,7 @@ import {
 } from "./auth.js";
 import {
   MIN_PLAYERS,
+  advanceScheduleIfRoundCompleted,
   buildCalendarView,
   buildLeaderboard,
   generateRoundRobinCalendar,
@@ -278,7 +279,7 @@ app.post("/api/duels/:id/report", requireAuth, async (req, res) => {
 
     if (Date.now() > new Date(targetDuel.deadline).getTime()) {
       return {
-        error: "Le 48 ore sono scadute: ora la decisione spetta all'admin.",
+        error: "La settimana è scaduta: ora la decisione spetta all'admin.",
         status: 400,
       };
     }
@@ -292,6 +293,8 @@ app.post("/api/duels/:id/report", requireAuth, async (req, res) => {
     targetDuel.double_loss = false;
     targetDuel.completed_at = new Date().toISOString();
     targetDuel.reported_by_nickname = player.nickname;
+
+    advanceScheduleIfRoundCompleted(db.calendar, targetDuel.round);
 
     return { duel: targetDuel };
   });
@@ -380,6 +383,10 @@ app.post("/api/admin/duels/:id/decide", requireAdmin, async (req, res) => {
       duel.double_loss = false;
       duel.completed_at = nowIso;
       duel.reported_by_nickname = "Admin";
+    }
+
+    if (outcome !== "reset") {
+      advanceScheduleIfRoundCompleted(db.calendar, duel.round);
     }
 
     return { duel };
