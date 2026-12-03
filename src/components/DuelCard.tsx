@@ -37,11 +37,13 @@ export function DuelCard({
   serverOffsetMs = 0,
   onReported,
 }: DuelCardProps) {
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogWinnerId, setDialogWinnerId] = useState<string | null>(null);
 
   const isMine =
     Boolean(currentPlayerId) &&
     (duel.player1_id === currentPlayerId || duel.player2_id === currentPlayerId);
+  const opponentId =
+    currentPlayerId === duel.player1_id ? duel.player2_id : duel.player1_id;
   const badge = STATUS_BADGE[duel.status];
   const isFinished = duel.status === "completed" || duel.status === "forfeit";
 
@@ -154,23 +156,34 @@ export function DuelCard({
               </Link>
             )}
 
-            {isMine && duel.status === "pending" && onReported && (
-              <button
-                type="button"
-                onClick={() => setDialogOpen(true)}
-                className="rounded-lg bg-primary px-3 py-1 text-xs font-semibold text-white shadow-xs transition hover:bg-red-700"
-              >
-                Segna risultato
-              </button>
+            {isMine && duel.status === "pending" && onReported && currentPlayerId && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setDialogWinnerId(currentPlayerId)}
+                  className="rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700"
+                >
+                  Vittoria
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDialogWinnerId(opponentId)}
+                  className="rounded-lg border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-primary transition hover:bg-red-100"
+                >
+                  Sconfitta
+                </button>
+              </>
             )}
           </div>
         </div>
       </div>
 
-      {dialogOpen && onReported && (
+      {dialogWinnerId && onReported && (
         <ResultDialog
           duel={duel}
-          onClose={() => setDialogOpen(false)}
+          currentPlayerId={currentPlayerId}
+          initialWinnerId={dialogWinnerId}
+          onClose={() => setDialogWinnerId(null)}
           onSaved={onReported}
         />
       )}
