@@ -245,7 +245,7 @@ export function Admin() {
             </h2>
             <p className="mt-1 text-sm text-red-100">
               Iscritti attuali: <strong>{players.length}</strong> (minimo{" "}
-              {minPlayers}) · Giornate da 48h ciascuna.
+              {minPlayers}) · Giornate da 7 giorni ciascuna.
             </p>
           </div>
 
@@ -291,7 +291,7 @@ export function Admin() {
         <div className="flex items-center gap-2">
           <AlertTriangle className="size-5 text-primary" />
           <h2 className="font-heading text-xl font-extrabold text-zinc-900">
-            Duelli scaduti (48h) · da decidere
+            Duelli scaduti (7 giorni) · da decidere
           </h2>
         </div>
 
