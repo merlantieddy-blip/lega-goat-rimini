@@ -126,7 +126,7 @@ export function DuelCard({
             )}
             {duel.status === "expired" && (
               <span className="font-medium text-red-600">
-                48h scadute senza risultato
+                Settimana scaduta senza risultato
               </span>
             )}
             {duel.status === "completed" && (
