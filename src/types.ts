@@ -55,3 +55,30 @@ export interface Calendar {
   current_round: number;
   rounds: Round[];
 }
+
+export interface DeckListEntry {
+  deck_name: string;
+  image_data: string | null;
+  uploaded_at: string | null;
+}
+
+export interface DeckArchivePlayerEntry {
+  player_id: string;
+  nickname: string;
+  decks: string[];
+  unlocked: boolean;
+  deck_lists: DeckListEntry[];
+}
+
+export type DeckArchiveResponse =
+  | {
+      role: "admin";
+      entries: DeckArchivePlayerEntry[];
+    }
+  | {
+      role: "player";
+      registered: boolean;
+      my_nickname?: string;
+      my_decks: DeckListEntry[];
+      opponents: DeckArchivePlayerEntry[];
+    };
