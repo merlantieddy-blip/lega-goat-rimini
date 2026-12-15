@@ -41,7 +41,7 @@ const PORT = Number(process.env.PORT || 3000);
 const ADMIN_PIN = process.env.ADMIN_PIN || "2005";
 
 const app = express();
-app.use(express.json({ limit: "256kb" }));
+app.use(express.json({ limit: "4mb" }));
 
 function getBearerUser(req) {
   const auth = req.headers.authorization || "";
@@ -214,12 +214,24 @@ app.put("/api/me/player", requireAuth, async (req, res) => {
     if (player) {
       player.nickname = nickname;
       player.decks = decks;
+      const existingLists = Array.isArray(player.deck_lists) ? player.deck_lists : [];
+      player.deck_lists = decks.map((deckName, idx) => {
+        const prev = existingLists[idx];
+        return prev && prev.image_data
+          ? { ...prev, deck_name: deckName }
+          : { deck_name: deckName, image_data: null, uploaded_at: null };
+      });
     } else {
       player = {
         id: crypto.randomUUID(),
         user_id: req.user.id,
         nickname,
         decks,
+        deck_lists: decks.map((deckName) => ({
+          deck_name: deckName,
+          image_data: null,
+          uploaded_at: null,
+        })),
         created_at: new Date().toISOString(),
       };
       db.players.push(player);
@@ -242,6 +254,150 @@ app.put("/api/me/player", requireAuth, async (req, res) => {
     return res.status(result.status).json({ error: result.error });
   }
   return res.json(sanitizePlayer(result.player));
+});
+
+app.put("/api/me/deck-lists", requireAuth, async (req, res) => {
+  const deckIndex = Number(req.body?.deck_index);
+  const rawImage = req.body?.image_data;
+
+  if (deckIndex !== 0 && deckIndex !== 1) {
+    return res.status(400).json({ error: "Indice deck non valido." });
+  }
+
+  if (rawImage !== null && rawImage !== undefined) {
+    if (typeof rawImage !== "string" || !rawImage.startsWith("data:image/")) {
+      return res.status(400).json({ error: "Formato immagine non valido." });
+    }
+    if (rawImage.length > 2_200_000) {
+      return res
+        .status(400)
+        .json({ error: "Immagine troppo grande. Riprova con una foto più leggera." });
+    }
+  }
+
+  const result = await mutateDb((db) => {
+    const player = db.players.find((p) => p.user_id === req.user.id);
+    if (!player) {
+      return {
+        error: "Completa prima l'iscrizione alla lega nel tuo profilo.",
+        status: 403,
+      };
+    }
+    if (!player.decks[deckIndex]) {
+      return {
+        error: "Questo slot deck non è configurato nel tuo profilo.",
+        status: 400,
+      };
+    }
+
+    const existingLists = Array.isArray(player.deck_lists) ? player.deck_lists : [];
+    player.deck_lists = player.decks.map((deckName, idx) => {
+      if (idx === deckIndex) {
+        return {
+          deck_name: deckName,
+          image_data: rawImage || null,
+          uploaded_at: rawImage ? new Date().toISOString() : null,
+        };
+      }
+      const prev = existingLists[idx];
+      return prev
+        ? { ...prev, deck_name: deckName }
+        : { deck_name: deckName, image_data: null, uploaded_at: null };
+    });
+
+    return { deck_lists: player.deck_lists };
+  });
+
+  if (result.error) {
+    return res.status(result.status).json({ error: result.error });
+  }
+  return res.json({ deck_lists: result.deck_lists });
+});
+
+app.get("/api/deck-archive", (req, res) => {
+  const db = readDb();
+  const pin = req.headers["x-admin-pin"];
+  if (pin && safeEqualPin(pin, ADMIN_PIN)) {
+    const entries = db.players.map((p) => {
+      const lists = Array.isArray(p.deck_lists) ? p.deck_lists : [];
+      return {
+        player_id: p.id,
+        nickname: p.nickname,
+        decks: p.decks,
+        unlocked: true,
+        deck_lists: p.decks.map((deckName, idx) => {
+          const item = lists[idx];
+          return {
+            deck_name: deckName,
+            image_data: item?.image_data || null,
+            uploaded_at: item?.uploaded_at || null,
+          };
+        }),
+      };
+    });
+    return res.json({ role: "admin", entries });
+  }
+
+  const user = getBearerUser(req);
+  if (!user) {
+    return res
+      .status(401)
+      .json({ error: "Accedi come giocatore o sblocca l'area admin." });
+  }
+
+  const me = db.players.find((p) => p.user_id === user.id);
+  if (!me) {
+    return res.json({
+      role: "player",
+      registered: false,
+      my_decks: [],
+      opponents: [],
+    });
+  }
+
+  const unlockedOpponentIds = new Set();
+  for (const round of db.calendar?.rounds || []) {
+    for (const duel of round.duels) {
+      if (duel.status !== "completed" && duel.status !== "forfeit") continue;
+      if (duel.player1_id === me.id) unlockedOpponentIds.add(duel.player2_id);
+      if (duel.player2_id === me.id) unlockedOpponentIds.add(duel.player1_id);
+    }
+  }
+
+  const myLists = Array.isArray(me.deck_lists) ? me.deck_lists : [];
+  const myDecks = me.decks.map((deckName, idx) => ({
+    deck_name: deckName,
+    image_data: myLists[idx]?.image_data || null,
+    uploaded_at: myLists[idx]?.uploaded_at || null,
+  }));
+
+  const opponents = db.players
+    .filter((p) => p.id !== me.id)
+    .map((p) => {
+      const unlocked = unlockedOpponentIds.has(p.id);
+      const lists = Array.isArray(p.deck_lists) ? p.deck_lists : [];
+      return {
+        player_id: p.id,
+        nickname: p.nickname,
+        decks: p.decks,
+        unlocked,
+        deck_lists: unlocked
+          ? p.decks.map((deckName, idx) => ({
+              deck_name: deckName,
+              image_data: lists[idx]?.image_data || null,
+              uploaded_at: lists[idx]?.uploaded_at || null,
+            }))
+          : [],
+      };
+    });
+
+  return res.json({
+    role: "player",
+    registered: true,
+    my_nickname: me.nickname,
+    my_decks: myDecks,
+    opponents,
+  });
 });
 
 app.post("/api/duels/:id/report", requireAuth, async (req, res) => {
