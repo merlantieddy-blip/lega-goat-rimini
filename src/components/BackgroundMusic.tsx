@@ -1,4 +1,4 @@
-import { Music, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { ChevronDown, ChevronUp, Music, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const YOUTUBE_VIDEO_ID = "D4MQZ-C2xZE";
@@ -19,11 +19,14 @@ declare global {
       Player: new (
         el: HTMLElement | string,
         opts: {
+          width?: number | string;
+          height?: number | string;
           videoId: string;
           playerVars?: Record<string, string | number>;
           events?: {
             onReady?: (e: { target: YTPlayer }) => void;
             onStateChange?: (e: { data: number }) => void;
+            onError?: (e: { data: number }) => void;
           };
         }
       ) => YTPlayer;
@@ -40,6 +43,8 @@ export function BackgroundMusic() {
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [ready, setReady] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [errorCode, setErrorCode] = useState<number | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -49,13 +54,16 @@ export function BackgroundMusic() {
         return;
       }
       playerRef.current = new window.YT.Player(hostRef.current, {
+        width: 224,
+        height: 126,
         videoId: YOUTUBE_VIDEO_ID,
         playerVars: {
           autoplay: 1,
           loop: 1,
           playlist: YOUTUBE_VIDEO_ID,
-          controls: 0,
+          controls: 1,
           playsinline: 1,
+          rel: 0,
         },
         events: {
           onReady: (e) => {
@@ -65,13 +73,16 @@ export function BackgroundMusic() {
               e.target.unMute();
               e.target.playVideo();
             } catch {
-              // Browser may block unmuted autoplay until first user interaction
+              // Browser may block unmuted autoplay until user gesture
             }
           },
           onStateChange: (e) => {
             if (!mounted) return;
-            // 1 = playing, 2 = paused, 0 = ended
             setPlaying(e.data === 1);
+          },
+          onError: (e) => {
+            if (!mounted) return;
+            setErrorCode(e.data);
           },
         },
       });
@@ -138,7 +149,6 @@ export function BackgroundMusic() {
         setMuted(false);
       }
       p.playVideo();
-      setPlaying(true);
     }
   }
 
@@ -155,15 +165,17 @@ export function BackgroundMusic() {
   }
 
   return (
-    <>
+    <div className="fixed right-4 bottom-20 z-40 flex flex-col items-end gap-2 md:bottom-5">
+      {/* Keep YouTube iframe >= 200px and visible so YouTube allows playback */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none fixed -right-10 -bottom-10 size-1 overflow-hidden opacity-0"
+        className={`overflow-hidden rounded-2xl border border-red-200 bg-black shadow-xl transition-all ${
+          expanded ? "h-[126px] w-[224px]" : "h-[126px] w-[224px] sr-only"
+        }`}
       >
         <div ref={hostRef} />
       </div>
 
-      <div className="fixed right-4 bottom-20 z-40 flex items-center gap-2 rounded-full border border-red-200 bg-white/95 px-3 py-1.5 shadow-lg backdrop-blur-md md:bottom-5">
+      <div className="flex items-center gap-2 rounded-full border border-red-200 bg-white/95 px-3 py-1.5 shadow-lg backdrop-blur-md">
         <span
           className={`grid size-7 place-items-center rounded-full bg-primary text-white ${
             playing ? "animate-pulse" : ""
@@ -177,7 +189,13 @@ export function BackgroundMusic() {
             Pasta con Tonno
           </span>
           <span className="block truncate text-[10px] font-semibold text-zinc-500">
-            {playing ? "Bello FiGo · In riproduzione" : ready ? "Tocca Play per avviare" : "Caricamento…"}
+            {errorCode
+              ? "Video non riproducibile"
+              : playing
+                ? "Bello FiGo · In riproduzione"
+                : ready
+                  ? "Premi Play"
+                  : "Caricamento…"}
           </span>
         </div>
 
@@ -198,7 +216,20 @@ export function BackgroundMusic() {
         >
           {muted ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
         </button>
+
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          aria-label={expanded ? "Nascondi video" : "Mostra video"}
+          className="grid size-7 place-items-center rounded-full bg-zinc-100 text-zinc-800 transition hover:bg-red-50 hover:text-primary"
+        >
+          {expanded ? (
+            <ChevronDown className="size-3.5" />
+          ) : (
+            <ChevronUp className="size-3.5" />
+          )}
+        </button>
       </div>
-    </>
+    </div>
   );
 }
