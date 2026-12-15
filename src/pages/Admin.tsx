@@ -1,5 +1,4 @@
 import {
-  AlertTriangle,
   Lock,
   LogOut,
   MoreVertical,
@@ -194,7 +193,6 @@ export function Admin() {
   }
 
   const allDuels = calendar?.rounds.flatMap((r) => r.duels) || [];
-  const expiredDuels = allDuels.filter((d) => d.status === "expired");
   const minPlayers = calendar?.min_players ?? 4;
 
   return (
@@ -245,7 +243,8 @@ export function Admin() {
             </h2>
             <p className="mt-1 text-sm text-red-100">
               Iscritti attuali: <strong>{players.length}</strong> (minimo{" "}
-              {minPlayers}) · Giornate da 7 giorni ciascuna.
+              {minPlayers}) · Nessuna scadenza: i giocatori segnano i propri
+              risultati in autonomia.
             </p>
           </div>
 
@@ -284,67 +283,6 @@ export function Admin() {
             )}
           </div>
         </div>
-      </section>
-
-      {/* Expired duels */}
-      <section className="space-y-4">
-        <div className="flex items-center gap-2">
-          <AlertTriangle className="size-5 text-primary" />
-          <h2 className="font-heading text-xl font-extrabold text-zinc-900">
-            Duelli scaduti (7 giorni) · da decidere
-          </h2>
-        </div>
-
-        {expiredDuels.length === 0 ? (
-          <div className="rounded-2xl border border-border bg-white p-6 text-sm text-zinc-600">
-            Nessun duello scaduto. 👍
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {expiredDuels.map((duel) => (
-              <div
-                key={duel.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-red-200 bg-white p-4 shadow-xs"
-              >
-                <div>
-                  <span className="text-[11px] font-bold uppercase text-primary">
-                    Giornata {duel.round}
-                  </span>
-                  <p className="font-heading text-base font-bold text-zinc-900">
-                    {duel.player1_nickname} vs {duel.player2_nickname}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => handleDecide(duel, "player1")}
-                    className="rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-red-700"
-                  >
-                    Vince {duel.player1_nickname}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => handleDecide(duel, "player2")}
-                    className="rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-red-700"
-                  >
-                    Vince {duel.player2_nickname}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => handleDecide(duel, "double_loss")}
-                    className="rounded-xl bg-zinc-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-zinc-800"
-                  >
-                    Sconfitta per entrambi
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
       </section>
 
       {/* All duels */}
