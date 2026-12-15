@@ -4,16 +4,6 @@ import { DuelCard } from "../components/DuelCard";
 import { useAuth } from "../context/AuthContext";
 import { useLeague } from "../context/LeagueContext";
 
-function formatItalianDate(iso: string) {
-  return new Intl.DateTimeFormat("it-IT", {
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(iso));
-}
-
 export function Calendario() {
   const { player } = useAuth();
   const { calendar, serverOffsetMs, refreshAll } = useLeague();
@@ -40,7 +30,7 @@ export function Calendario() {
     <div className="space-y-6 animate-rise">
       <div>
         <span className="text-xs font-bold uppercase tracking-[0.15em] text-primary">
-          Girone all&apos;italiana · 7 giorni per giornata
+          Girone all&apos;italiana
         </span>
         <h1 className="mt-1 font-heading text-3xl font-black tracking-tight text-zinc-900 sm:text-4xl">
           Calendario
@@ -99,8 +89,16 @@ export function Calendario() {
             <>
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-white px-4 py-3 text-sm">
                 <span className="font-medium text-zinc-700">
-                  Dal <strong>{formatItalianDate(activeRound.starts_at)}</strong>{" "}
-                  al <strong>{formatItalianDate(activeRound.deadline)}</strong>
+                  Giornata {activeRound.number} ·{" "}
+                  <strong>
+                    {
+                      activeRound.duels.filter(
+                        (d) => d.status === "completed" || d.status === "forfeit"
+                      ).length
+                    }
+                    /{activeRound.duels.length}
+                  </strong>{" "}
+                  duelli giocati
                 </span>
 
                 {player && (
