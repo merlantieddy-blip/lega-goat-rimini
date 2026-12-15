@@ -283,6 +283,15 @@ export function Profilo() {
                   ? "Salva modifiche"
                   : "Iscriviti alla lega"}
             </button>
+
+            {player && (
+              <Link
+                to="/archivio-deck"
+                className="block w-full rounded-full border border-red-200 bg-red-50 px-5 py-2.5 text-center text-sm font-bold text-primary transition hover:bg-red-100"
+              >
+                Carica foto lista nell&apos;Archivio Deck →
+              </Link>
+            )}
           </form>
         </section>
 
