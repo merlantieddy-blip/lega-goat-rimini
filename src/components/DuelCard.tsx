@@ -2,7 +2,6 @@ import { Crown, Swords } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { Duel } from "../types";
-import { Countdown } from "./Countdown";
 import { ResultDialog } from "./ResultDialog";
 
 interface DuelCardProps {
@@ -118,16 +117,7 @@ export function DuelCard({
         <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-3">
           <div className="text-xs text-zinc-500">
             {duel.status === "pending" && (
-              <Countdown
-                deadline={duel.deadline}
-                serverOffsetMs={serverOffsetMs}
-                compact
-              />
-            )}
-            {duel.status === "expired" && (
-              <span className="font-medium text-red-600">
-                Settimana scaduta senza risultato
-              </span>
+              <span>In attesa del risultato</span>
             )}
             {duel.status === "completed" && (
               <span>
