@@ -1,5 +1,6 @@
 import {
   CalendarDays,
+  FolderLock,
   Home,
   LogOut,
   Shield,
@@ -11,11 +12,12 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const NAV_ITEMS = [
-  { to: "/", label: "Home", icon: Home, end: true },
-  { to: "/classifica", label: "Classifica", icon: Trophy },
-  { to: "/calendario", label: "Calendario", icon: CalendarDays },
-  { to: "/lifepoints", label: "Life Points", icon: Swords },
-  { to: "/profilo", label: "Profilo", icon: UserIcon },
+  { to: "/", label: "Home", mobileLabel: "Home", icon: Home, end: true },
+  { to: "/classifica", label: "Classifica", mobileLabel: "Classifica", icon: Trophy },
+  { to: "/calendario", label: "Calendario", mobileLabel: "Calendario", icon: CalendarDays },
+  { to: "/archivio-deck", label: "Archivio Deck", mobileLabel: "Archivio", icon: FolderLock },
+  { to: "/lifepoints", label: "Life Points", mobileLabel: "LP", icon: Swords },
+  { to: "/profilo", label: "Profilo", mobileLabel: "Profilo", icon: UserIcon },
 ];
 
 export function Layout() {
@@ -110,22 +112,22 @@ export function Layout() {
       </main>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-red-100 bg-white/95 backdrop-blur-xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-red-100 bg-white/95 backdrop-blur-xl md:hidden"
         aria-label="Navigazione mobile"
       >
-        {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+        {NAV_ITEMS.map(({ to, mobileLabel, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold transition ${
+              `flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold transition ${
                 isActive ? "text-primary" : "text-zinc-500"
               }`
             }
           >
             <Icon className="size-4" />
-            <span>{label}</span>
+            <span>{mobileLabel}</span>
           </NavLink>
         ))}
       </nav>
