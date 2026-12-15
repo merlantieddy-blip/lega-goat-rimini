@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { BackgroundMusic } from "./BackgroundMusic";
 
 const NAV_ITEMS = [
   { to: "/", label: "Home", mobileLabel: "Home", icon: Home, end: true },
@@ -110,6 +111,8 @@ export function Layout() {
       <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 md:pt-8">
         <Outlet />
       </main>
+
+      <BackgroundMusic />
 
       <nav
         className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-red-100 bg-white/95 backdrop-blur-xl md:hidden"
