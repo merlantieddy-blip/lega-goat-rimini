@@ -1,4 +1,12 @@
-import type { Calendar, Duel, LeaderboardRow, Player, User } from "../types";
+import type {
+  Calendar,
+  DeckArchiveResponse,
+  DeckListEntry,
+  Duel,
+  LeaderboardRow,
+  Player,
+  User,
+} from "../types";
 
 const TOKEN_KEY = "lgr_auth_token";
 const ADMIN_PIN_KEY = "lgr_admin_pin";
@@ -98,6 +106,19 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ winner_id }),
     });
+  },
+  saveDeckListPhoto(deck_index: 0 | 1, image_data: string | null) {
+    return request<{ deck_lists: DeckListEntry[] }>("/api/me/deck-lists", {
+      method: "PUT",
+      body: JSON.stringify({ deck_index, image_data }),
+    });
+  },
+  deckArchive(adminPin?: string | null) {
+    const headers: Record<string, string> = {};
+    if (adminPin) {
+      headers["X-Admin-Pin"] = adminPin;
+    }
+    return request<DeckArchiveResponse>("/api/deck-archive", { headers });
   },
 
   // Admin
