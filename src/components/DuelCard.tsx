@@ -25,8 +25,8 @@ const STATUS_BADGE: Record<Duel["status"], { label: string; className: string }>
     className: "bg-emerald-50 text-emerald-700 border-emerald-200",
   },
   forfeit: {
-    label: "A tavolino",
-    className: "bg-zinc-900 text-white border-zinc-900",
+    label: "Completato",
+    className: "bg-emerald-50 text-emerald-700 border-emerald-200",
   },
 };
 
@@ -131,7 +131,7 @@ export function DuelCard({
               <span>Sconfitta per entrambi (decisione admin)</span>
             )}
             {duel.status === "forfeit" && !duel.double_loss && (
-              <span>Vittoria a tavolino assegnata dall'admin</span>
+              <span>Vittoria</span>
             )}
           </div>
 
