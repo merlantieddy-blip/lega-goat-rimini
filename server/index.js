@@ -277,13 +277,6 @@ app.post("/api/duels/:id/report", requireAuth, async (req, res) => {
       return { error: "Questo duello ha già un risultato registrato.", status: 400 };
     }
 
-    if (Date.now() > new Date(targetDuel.deadline).getTime()) {
-      return {
-        error: "La settimana è scaduta: ora la decisione spetta all'admin.",
-        status: 400,
-      };
-    }
-
     if (winnerId !== targetDuel.player1_id && winnerId !== targetDuel.player2_id) {
       return { error: "Vincitore non valido per questo duello.", status: 400 };
     }
