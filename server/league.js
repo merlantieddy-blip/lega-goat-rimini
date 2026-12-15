@@ -106,15 +106,12 @@ export function buildCalendarView(db, nowDate = new Date()) {
     duels: round.duels.map((duel) => {
       const p1 = playerMap.get(duel.player1_id);
       const p2 = playerMap.get(duel.player2_id);
-      const isPastDeadline = nowMs > new Date(duel.deadline).getTime();
-      const effectiveStatus =
-        duel.status === "pending" && isPastDeadline ? "expired" : duel.status;
 
       return {
         ...duel,
         player1_nickname: p1 ? p1.nickname : duel.player1_nickname,
         player2_nickname: p2 ? p2.nickname : duel.player2_nickname,
-        status: effectiveStatus,
+        status: duel.status,
       };
     }),
   }));
@@ -126,12 +123,6 @@ export function buildCalendarView(db, nowDate = new Date()) {
       r.duels.every((d) => d.status === "completed" || d.status === "forfeit");
     if (allFinished) continue;
 
-    const startMs = new Date(r.starts_at).getTime();
-    const endMs = new Date(r.deadline).getTime();
-    if ((nowMs >= startMs && nowMs <= endMs) || nowMs < startMs) {
-      currentRound = r.number;
-      break;
-    }
     currentRound = r.number;
     break;
   }
