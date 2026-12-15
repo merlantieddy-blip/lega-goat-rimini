@@ -1,4 +1,5 @@
 import {
+  FolderLock,
   Lock,
   LogOut,
   MoreVertical,
@@ -8,6 +9,7 @@ import {
   Users,
 } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { useLeague } from "../context/LeagueContext";
 import { api, getStoredAdminPin, setStoredAdminPin } from "../lib/api";
 import type { Duel, Player } from "../types";
@@ -207,14 +209,24 @@ export function Admin() {
           </h1>
         </div>
 
-        <button
-          type="button"
-          onClick={handleLock}
-          className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-sm font-bold text-zinc-700 hover:border-red-300 hover:text-primary"
-        >
-          <LogOut className="size-4" />
-          Esci
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/archivio-deck"
+            className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-primary hover:bg-red-100"
+          >
+            <FolderLock className="size-4" />
+            Archivio Deck
+          </Link>
+
+          <button
+            type="button"
+            onClick={handleLock}
+            className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-sm font-bold text-zinc-700 hover:border-red-300 hover:text-primary"
+          >
+            <LogOut className="size-4" />
+            Esci
+          </button>
+        </div>
       </div>
 
       {(actionMsg || actionErr) && (
