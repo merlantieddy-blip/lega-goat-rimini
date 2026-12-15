@@ -1,6 +1,5 @@
 import { ArrowRight, Swords } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Countdown } from "../components/Countdown";
 import { DuelCard } from "../components/DuelCard";
 import { LeaderboardTable } from "../components/LeaderboardTable";
 import { useAuth } from "../context/AuthContext";
@@ -50,8 +49,8 @@ export function Home() {
 
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-red-50/90 sm:text-base">
                 Iscriviti con il tuo nickname e fino a due deck. Girone
-                all&apos;italiana, 1 settimana per ogni giornata, classifica in
-                tempo reale.
+                all&apos;italiana: inserisci vittoria o sconfitta nei tuoi
+                duelli e segui la classifica in tempo reale.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -116,14 +115,17 @@ export function Home() {
                   Giornata {currentRound.number}
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-                  Tutti i duelli vanno giocati entro la scadenza, altrimenti
-                  decide l&apos;admin.
+                  Ogni giocatore può segnare vittoria o sconfitta nei propri
+                  duelli. Quando tutti i match della giornata sono completati si
+                  passa automaticamente alla successiva.
                 </p>
-                <div className="mt-5">
-                  <Countdown
-                    deadline={currentRound.deadline}
-                    serverOffsetMs={serverOffsetMs}
-                  />
+                <div className="mt-4 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 font-mono text-sm font-bold text-zinc-800">
+                  {
+                    currentRound.duels.filter(
+                      (d) => d.status === "completed" || d.status === "forfeit"
+                    ).length
+                  }{" "}
+                  / {currentRound.duels.length} duelli completati
                 </div>
               </>
             ) : (
